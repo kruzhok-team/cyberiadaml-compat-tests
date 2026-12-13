@@ -12,7 +12,9 @@
 
 **Extension under test:** ПРИМС:КА — `docs/FA-extension.md` 0.3 (2026-10-26), the deterministic finite automaton extension of ПРИМС and CGML; its rows (§2.9) cite the clause numbers of that document.
 
-**Document version:** 1.11 (2026-10-26)
+**Dialect under test:** `Cyberiada-GraphML-Architecture-1.0` — `docs/ARCH-extension.md` 0.1 (2026-12-13), the architecture document of a target system on the CGML base; its rows (§2.10) cite the clause numbers of that document. Specified, not checked yet: the rows are `pending` in the requirement table.
+
+**Document version:** 1.12 (2026-12-13), the EXT-ARCH profile (§2.10); 1.11 (2026-10-26)
 
 ## 1. Purpose
 
@@ -43,6 +45,7 @@ The standard itself separates a mandatory base from optional extensions; compati
 | **EXT-DISPLAY** | §9: full geometry, color marking, comment markup | declared per implementation |
 | **EXT-PLATFORM** | §10: formal names, initialization comments, dynamic components | declared per implementation |
 | **EXT-FA** | ПРИМС:КА (`docs/FA-extension.md` 0.3): deterministic finite automaton diagrams, selected by `type/ fa` in the document metadata (§2.9) | declared per implementation |
+| **EXT-ARCH** | the architecture dialect (`docs/ARCH-extension.md` 0.1): elements, ports, junctions, connections and levels of a target system, selected by the `gFormat` value `Cyberiada-GraphML-Architecture-1.0` (§2.10) | declared per implementation |
 
 An implementation not claiming an extension profile must still not mis-parse core content of documents that contain extension keys (unknown-but-declared keys are GraphML data and must be tolerated on read).
 
@@ -450,6 +453,74 @@ set of its direct children.
 
 - `CGML-FA-2.4-1` MAY: an executor runs an FA document with one active state, selects the transition by the event of the active state or, failing that, of its nearest ancestor, rejects the tape on a symbol with no transition, and issues `EOF` once after the last symbol; outside the scope of the document validator. [X]
 
+### 2.10 Architecture — EXT-ARCH dialect (`docs/ARCH-extension.md` 0.1)
+
+An architecture document describes a target system: its elements, their ports, the junctions,
+the connections and the optional levels. It is a dialect on the CGML base objects, not a state
+machine document. The rows below apply only to a document whose `gFormat` is
+`Cyberiada-GraphML-Architecture-1.0`; the rows of §2.2–§2.9 apply to it only where a row below
+names them (the XML layer, the keys, the comments, the geometry values). Clause numbers are
+those of `docs/ARCH-extension.md`. Its rules ARCH-1..ARCH-8 (clause 12) are these rows; ARCH-9..
+ARCH-15 need an element library and a platform description and are the checks of the project
+tools (CyberiadaPro, `EDIT-ARCH`), outside this profile.
+
+Terms: a *body* is the `dData` text of a node split into *records* by the §6.9 grammar
+(`name/ value`, chunks separated by an empty line); a *level* is a node of the root whose first
+record is `level/`; an *element* is any other node of the root or of a level without `dVertex`
+and `dNote`; a *port* is a `port` vertex; a *junction* a `junction` vertex; a *connection* an
+edge that is not a comment link.
+
+**ARCH 3 The document** (`CGML-ARCH-3-*`)
+
+- `CGML-ARCH-3.1-1` MUST: the `gFormat` value is `Cyberiada-GraphML-Architecture-1.0`; it selects the rules of this section and is preserved on write (ARCH-1). [R/W/X]
+- `CGML-ARCH-3.1-2` MUST: a reader that is not asked for an architecture rejects the document rather than reading it as a state machine; a writer of another format (the yEd and Lapki dialects) refuses an architecture. [R/W]
+- `CGML-ARCH-3.1-3` MUST: the keys are those of ПНСТ 1044-2025 listed in clause 3.1; `dStateMachine`, `dRegion`, `dSubmachineState`, `dCollapsed` and `dFormalName` are not used. [R/W/X]
+- `CGML-ARCH-3.2-1` MUST: the document holds exactly one top-level graph, the root, with no type marker and no name (ARCH-2). [R/W/X]
+- `CGML-ARCH-3.2-2` MUST: every edge of the document is a child of the root graph. [R/W/X]
+- `CGML-ARCH-3.2-3` SHOULD: the edges follow the nodes of the root. [W]
+- `CGML-ARCH-3.3-1` MUST: the root holds the formal comment `CGML_META` with the parameters `name` and `platform` (ARCH-3). [R/W/X]
+- `CGML-ARCH-3.3-2` SHOULD: the parameters `standardVersion`, `transitionOrder`, `eventPropagation` and `type` are absent; a reader keeps them when present. [R/W]
+
+**ARCH 4 Elements** (`CGML-ARCH-4-*`)
+
+- `CGML-ARCH-4.1-1` MUST: an element has `dName`, a formal name (ПНСТ 1044-2025, 10.1.1) unique among the elements of the document (ARCH-4). [R/W/X]
+- `CGML-ARCH-4.1-2` MUST: an element has a body whose first record is `type/ <type>`, the type a non-empty string without spaces (ARCH-4). [R/W/X]
+- `CGML-ARCH-4.1-3` MUST: a record name of an element is a formal name or `<component>.<parameter>` of two formal names, unique in its body; `level`, `time` and `label` are not element records (ARCH-7). [R/W/X]
+- `CGML-ARCH-4.1-4` MUST: a writer keeps the records of a body, their order and their text, the records it does not know included. [R/W]
+
+**ARCH 5 Ports and junctions** (`CGML-ARCH-5-*`)
+
+- `CGML-ARCH-5-1` MUST: `dVertex` takes the values `port` and `junction` only (ARCH-5). [R/W/X]
+- `CGML-ARCH-5.1-1` MUST: a port is a node of the nested graph `<element id>:` of an element, with `dName`, the port name; the nested graph of an element holds ports only (ARCH-5). [R/W/X]
+- `CGML-ARCH-5.1-2` MUST: the port names of an element are unique. [R/W/X]
+- `CGML-ARCH-5.1-3` SHOULD: the geometry of a port is a `point` on the border of its element, relative to the element. [W]
+- `CGML-ARCH-5.2-1` MUST: a junction is a node of the root or of a level; its geometry, when present, is a `point` (ARCH-5). [R/W/X]
+
+**ARCH 6 Connections** (`CGML-ARCH-6-*`)
+
+- `CGML-ARCH-6-1` MUST: the source and the target of a connection are ports or junctions (ARCH-6). [R/W/X]
+- `CGML-ARCH-6-2` MUST: the `dData` of a connection is absent or the single record `label/ <text>` (ARCH-7). [R/W/X]
+- `CGML-ARCH-6-3` MAY: the geometry of a connection is that of a transition (§2.4 and §2.6 rows): a polyline, the source and target points, the label point. [R/W]
+
+**ARCH 8 Allocation** (`CGML-ARCH-8-*`)
+
+- `CGML-ARCH-8-1` MUST: an element has at most one `run/` record, a non-empty path relative to the architecture file (ARCH-7). [R/W/X]
+
+**ARCH 9 Levels** (`CGML-ARCH-9-*`)
+
+- `CGML-ARCH-9-1` MUST: a level is a node of the root with `dName`, a body whose first record is `level/ <kind>` and a nested graph `<level id>:` of elements and junctions; a level holds no level (ARCH-8). [R/W/X]
+- `CGML-ARCH-9-2` MUST: the record `time/` of a level is a number and a time unit, `s` with an optional SI prefix (`10 ms`) (ARCH-7). [R/W/X]
+- `CGML-ARCH-9-3` MUST: the order of the levels is the order of their nodes in the root, the first the top one; a writer keeps it. [R/W]
+
+**ARCH 10 References** (`CGML-ARCH-10-*`)
+
+- `CGML-ARCH-10-1` MAY: the record `architecture/ <path>` of an element is kept as written; its meaning is reserved. [R/W]
+
+**ARCH 11 Comments** (`CGML-ARCH-11-*`)
+
+- `CGML-ARCH-11-1` MUST: the comments and the comment links follow ПНСТ 1044-2025 6.6 and 6.7 (the §2.3 rows); a subject is an element, a port, a junction, a connection or a level. [R/W/X]
+- `CGML-ARCH-11-2` SHOULD: the document has no formal comment other than `CGML_META`; a reader keeps one when present. [R/W]
+
 ## 3. Compatibility statement
 
-An implementation is **CORE-compatible** when it satisfies every MUST of §2.2–§2.4 in each conformance sense ([R]/[W]/[X]) applicable to its capabilities (read-only tools are exempt from [W]; write-only generators from [R]). Extension-profile compatibility is claimed and tested per profile (§2.5–§2.7, §2.9). SHOULD-level deviations do not break compatibility but must be reported. Verdicts per requirement: `pass` / `fail` / `not-applicable` / `not-supported` (unclaimed profile).
+An implementation is **CORE-compatible** when it satisfies every MUST of §2.2–§2.4 in each conformance sense ([R]/[W]/[X]) applicable to its capabilities (read-only tools are exempt from [W]; write-only generators from [R]). Extension-profile compatibility is claimed and tested per profile (§2.5–§2.7, §2.9, §2.10). SHOULD-level deviations do not break compatibility but must be reported. Verdicts per requirement: `pass` / `fail` / `not-applicable` / `not-supported` (unclaimed profile).

@@ -1,12 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Compatibility Harness Specification
 
-Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.11),
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.13) and
-`CyberiadaML-GraphML-1.0-VALIDATOR-SPEC.md` (v1.11). Specifies the conformance fixture corpus,
+Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12),
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.14) and
+`CyberiadaML-GraphML-1.0-VALIDATOR-SPEC.md` (v1.12). Specifies the conformance fixture corpus,
 the implementation driver contract and the `intharness` runner that compares the CGML libraries
 against the standard and against each other.
 
-**Document version:** 1.3 (2026-10-26)
+**Document version:** 1.4 (2026-12-13), the EXT-ARCH profile (specified); 1.3 (2026-10-26)
 
 ## 1. Purpose
 
@@ -25,7 +25,7 @@ they only convert.
 
 ```
  fixtures/                       corpus: documents + frozen golden dumps
-   core/ geometry/ ext/ field/     positive fixtures  <name>.graphml
+   core/ geometry/ ext/ fa/ arch/ field/   positive fixtures  <name>.graphml
    negative/                       rejection fixtures X-<req>-<slug>.graphml
    manifest.json                   fixture -> requirements, twins, profiles
         |
@@ -52,7 +52,8 @@ they only convert.
 The positive fixtures transcribe the catalog's fixture table: `F-MIN`, `F-EMPTY-SM`, `F-TWO`,
 `F-HIER`, `F-MULTI`, `F-FLAT`, `F-CMT` (core), `F-GEO-S`, `F-GEO-F` (geometry), `F-EXT-C`,
 `F-EXT-D`, `F-EXT-D-NAMED`, `F-EXT-P` (extensions), `F-FA-*` (the EXT-FA finite automaton
-documents, `fixtures/fa`), `F-FIELD-*` (real-world documents admitted after passing L1–L4). Every positive fixture ships with its frozen golden dump `<name>.expected.txt`.
+documents, `fixtures/fa`), `F-ARCH-*` (the EXT-ARCH architecture documents, `fixtures/arch`,
+with their rules), `F-FIELD-*` (real-world documents admitted after passing L1–L4). Every positive fixture ships with its frozen golden dump `<name>.expected.txt`.
 
 Golden dump policy: a dump is produced by `cgmlval dump`, reviewed line by line against the
 standard, then committed and **frozen** — it is never regenerated to make a test pass; a
@@ -85,15 +86,19 @@ A driver is one executable `drivers/<name>/driver` (any language). Commands:
 
 - `info` prints one JSON object to stdout: `{"name": "...", "version": "...",
   "profiles": ["CORE", ...]}` — the profiles the library claims, from the vocabulary `CORE`,
-  `EXT-COMPLETENESS`, `EXT-DISPLAY`, `EXT-PLATFORM`, `EXT-FA` (testing spec §2.1; for a
-  read/write library `EXT-FA` means preserving the `type` parameter, the `FA_*` comments and
-  the label text of an FA document). Exit 0. A driver whose
+  `EXT-COMPLETENESS`, `EXT-DISPLAY`, `EXT-PLATFORM`, `EXT-FA`, `EXT-ARCH` (testing spec §2.1;
+  for a read/write library `EXT-FA` means preserving the `type` parameter, the `FA_*` comments
+  and the label text of an FA document, `EXT-ARCH` reading an architecture document and
+  preserving its `gFormat`, bodies, ports, junctions, connections and levels). Exit 0. A driver whose
   library is not built or importable exits non-zero from `info`; the harness records the
   library as **unavailable** and skips it.
 - `convert` reads `IN.graphml` with the library, writes the loaded model back to
   `OUT.graphml` with the library's writer. Exit codes: `0` — success; `2` — the library
   rejected the input (one-line diagnostic on stderr); anything else — a **crash** verdict.
   The driver must not validate, normalize or repair beyond what the library itself does.
+  A driver claiming `EXT-ARCH` reads every input with the library's architecture option
+  (`CGML-ARCH-3.1-2`: without it an architecture is refused); for a state machine document the
+  option changes nothing.
 
 Drivers receive no other arguments; the harness controls timeouts (default 30 s per call)
 and treats a timeout as a crash.
@@ -117,7 +122,9 @@ table of `cgmlval.requirements`:
 - **fail** — at least one covering run failed (the report lists the fixture, channel and
   the cgmlval findings or dump diff);
 - **not-claimed** — the requirement's profile is outside the driver's `info` profiles;
-  the fixture still runs and §2.1 tolerance applies: the library must not error on it;
+  the fixture still runs and §2.1 tolerance applies: the library must not error on it; an
+  `F-ARCH-*` fixture is expected to be rejected (exit 2) instead, an exit 0 is a misread
+  (`CGML-ARCH-3.1-2`);
 - **not-tested** — no channel covers the requirement (the INTEGRATION-scoped rows:
   interpretation semantics need per-library probes, a later phase);
 - **crash / unavailable** — propagated as such, never counted as pass or fail.

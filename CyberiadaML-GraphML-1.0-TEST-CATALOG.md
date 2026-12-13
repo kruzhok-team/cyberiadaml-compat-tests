@@ -1,11 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Conformance Test Catalog
 
-Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.11). Enumerates the tests required to
+Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12). Enumerates the tests required to
 check every requirement of the testing specification and organizes the testing procedure into
 validation layers built on widely available tools. Implementation of these tests on the
 available libraries is planned separately.
 
-**Document version:** 1.13 (2026-10-26)
+**Document version:** 1.14 (2026-12-13), the EXT-ARCH tests (specified, the fixtures and the rules
+pending); 1.13 (2026-10-26)
 
 ## 1. Testing layers
 
@@ -96,6 +97,10 @@ respect, named in its test row.
 | `F-FA-MOORE` | EXT-FA: the Moore inverter (figure 4) — states with one-line `entry/` output symbols, two `EOF` transitions |
 | `F-FA-ALPHABET` | EXT-FA: the Mealy inverter with the declared alphabets — `FA_INPUT` (plain) and `FA_OUTPUT_RE` (restricted regular expressions), both without geometry |
 | `F-FA-NESTED` | EXT-FA: a composite state with one region and an initial inside, a parent transition shadowed by a child's transition by the same symbol, an `EOF` transition from a nested state to the top-level final state |
+| `F-ARCH-MIN` | EXT-ARCH: the example of `docs/ARCH-extension.md` clause 13 — a board with `serial.baud/` and `run/`, a socket, two resistors, a named pin `in15`, a junction, six wires; ports with and without geometry |
+| `F-ARCH-LEVELS` | EXT-ARCH: the levels `scenario` (`time/ 10 ms`) and `reaction` (`time/ 1 ms`), an element and a junction in each, a connection between them, an element outside the levels |
+| `F-ARCH-LINKS` | EXT-ARCH: `geometry/ full` — a data link with `label/ CSV`, a polyline, source and target points and a label point; an informal comment linked to an element, a port, a junction, a connection and a level; an element with a record no library knows (`colour/ red`) and `architecture/ robot.graphml` |
+| `F-ARCH-VOLTMETER`, `F-ARCH-HSMBOX` | EXT-ARCH: the architectures of the worked project examples (the module 1 instrument of the physics course, hsm-box), written by hand with the examples |
 | `F-FIELD-*` | real-world documents collected from the ecosystem (converted legacy diagrams, IDE-produced files, generator examples) — admitted after passing L1–L4 |
 
 **Cross-cutting suites** (run automatically, not listed per requirement):
@@ -104,6 +109,9 @@ respect, named in its test row.
 - `TOL-EXT`: every CORE-only implementation reads every `F-EXT-*` fixture without error, preserving core content (spec §2.1).
 - `GEO-AGNOSTIC`: every geometry-bearing fixture is also read in geometry-ignoring mode where the implementation supports one; the resulting topology must equal the geometry-aware read. Implementations without such a mode: `not-applicable`.
 - `FIELD`: every `F-FIELD-*` document is read by every implementation; canonical projections must agree with the golden model.
+
+The `F-ARCH-*` fixtures join `RT-ALL` and `VAL-OUT` for the implementations claiming EXT-ARCH,
+read with their architecture option; for the others they are the refusal of `T-ARCH-3.1-2.1`.
 
 ## 3. Test list by layer
 
@@ -157,6 +165,8 @@ respect, named in its test row.
 | T-A-1.2 | CGML-appendix-A-1 | X | key on the wrong element kind: `dVertex` on a graph; `dRegion` on a node; `dPivot` on a node (3 variants) → rejected |
 | T-A-1.3 | CGML-appendix-A-1 | X | geometry sub-tag misuse: `rect` inside `data<dSourcePoint>` → rejected |
 | T-7.2-2.3 | CGML-7.2-2 | X | `rect` missing `width`; `point` missing `y` (2 variants) → rejected |
+| T-ARCH-3.1-3.1 | CGML-ARCH-3.1-3 | X | `dStateMachine` on the root graph (`X-ARCH-3.1-3-state-machine-key`); `dRegion` on a level (`X-ARCH-3.1-3-region-key`); `dFormalName` on an element (`X-ARCH-3.1-3-formal-name`) → rejected |
+| T-ARCH-3.2-2.1 | CGML-ARCH-3.2-2 | X | an edge inside the nested graph of a level (`X-ARCH-3.2-2-edge-in-level`) → rejected |
 
 ### 3.3 Layer L3 — Attributes and values
 
@@ -251,6 +261,18 @@ respect, named in its test row.
 | T-FA-3.4-3.1 | CGML-FA-3.4-3 | X | the symbol `ANY` as an event (`X-FA-3.4-3-reserved-symbol`) → rejected |
 | T-FA-4-2.1 | CGML-FA-4-2 | A | `FA_OUTPUT_RE` with ranges, counts, a group and an escape (`F-FA-ALPHABET`) → accepted |
 | T-FA-4-2.2 | CGML-FA-4-2 | X | `*` in an `FA_INPUT_RE` line (`X-FA-4-2-star-in-regex`) → rejected |
+| T-ARCH-3.1-1.1 | CGML-ARCH-3.1-1 | A | `F-ARCH-*` → the architecture rules apply and none of the state machine rules of §2.4; a `Cyberiada-GraphML-1.0` document → no ARCH finding |
+| T-ARCH-3.3-2.1 | CGML-ARCH-3.3-2 | X | `standardVersion/ 1.0` in the `CGML_META` of an architecture (`X-ARCH-3.3-2-standard-version`) → reported |
+| T-ARCH-4.1-1.1 | CGML-ARCH-4.1-1 | X | the element name `Кнопка` (`X-ARCH-4.1-1-not-formal`) → rejected |
+| T-ARCH-4.1-2.1 | CGML-ARCH-4.1-2 | X | the first record `R/ 22 kOhm` (`X-ARCH-4.1-2-type-not-first`); no `dData` (`X-ARCH-4.1-2-no-body`); `type/ push button` (`X-ARCH-4.1-2-type-space`) → rejected |
+| T-ARCH-4.1-3.1 | CGML-ARCH-4.1-3 | X | `level/ scenario` in an element (`X-ARCH-4.1-3-reserved`); a record name twice (`X-ARCH-4.1-3-repeated`); `serial.baud.x/ 1` (`X-ARCH-4.1-3-name`) → rejected |
+| T-ARCH-4.1-3.2 | CGML-ARCH-4.1-3 | A | `serial.baud/ 9600` on the board (`F-ARCH-MIN`) → accepted |
+| T-ARCH-5-1.1 | CGML-ARCH-5-1 | X | a `choice` vertex in an architecture (`X-ARCH-5-1-choice`) → rejected |
+| T-ARCH-5.2-1.1 | CGML-ARCH-5.2-1 | X | a junction with a `rect` geometry (`X-ARCH-5.2-1-rect`) → rejected |
+| T-ARCH-6-2.1 | CGML-ARCH-6-2 | X | the connection `dData` `CLICK/ go()` (`X-ARCH-6-2-trigger`); `label/ a` and `kind/ wire` (`X-ARCH-6-2-two-records`) → rejected |
+| T-ARCH-8-1.1 | CGML-ARCH-8-1 | X | `run/` with an empty value (`X-ARCH-8-1-empty`) → rejected |
+| T-ARCH-9-2.1 | CGML-ARCH-9-2 | X | `time/ fast`; `time/ 10 kg` (`X-ARCH-9-2-time`, 2 variants) → rejected |
+| T-ARCH-11-2.1 | CGML-ARCH-11-2 | X | a `CGML_COMPONENT` comment in an architecture (`X-ARCH-11-2-component`) → reported, kept |
 
 ### 3.4 Layer L4 — Document integrity
 
@@ -309,6 +331,18 @@ respect, named in its test row.
 | T-FA-4-1.1 | CGML-FA-4-1 | X | `FA_INPUT` and `FA_INPUT_RE` in one document (`X-FA-4-1-two-input-alphabets`) → rejected |
 | T-FA-4-3.1 | CGML-FA-4-3 | A | every symbol in its declared alphabet (`F-FA-ALPHABET`) → accepted |
 | T-FA-4-3.2 | CGML-FA-4-3 | X | a transition symbol outside the declared `FA_INPUT` (`X-FA-4-3-symbol-not-in-alphabet`) → rejected |
+| T-ARCH-3.2-1.1 | CGML-ARCH-3.2-1 | X | two top-level graphs (`X-ARCH-3.2-1-two-graphs`) → rejected |
+| T-ARCH-3.2-3.1 | CGML-ARCH-3.2-3 | W | written documents place the edges after the nodes of the root → informational (SHOULD) |
+| T-ARCH-3.3-1.1 | CGML-ARCH-3.3-1 | X | no `CGML_META` (`X-ARCH-3.3-1-no-meta`); `CGML_META` without `platform` (`X-ARCH-3.3-1-no-platform`) → rejected |
+| T-ARCH-4.1-1.2 | CGML-ARCH-4.1-1 | X | two elements named `R1`, one of them in a level (`X-ARCH-4.1-1-duplicate`) → rejected |
+| T-ARCH-5.1-1.1 | CGML-ARCH-5.1-1 | X | a port in the root (`X-ARCH-5.1-1-port-in-root`); a port without `dName` (`X-ARCH-5.1-1-port-no-name`); a junction in the nested graph of an element (`X-ARCH-5.1-1-junction-in-element`) → rejected |
+| T-ARCH-5.1-2.1 | CGML-ARCH-5.1-2 | X | two ports `1` of one element (`X-ARCH-5.1-2-duplicate-port`) → rejected |
+| T-ARCH-5.1-3.1 | CGML-ARCH-5.1-3 | W | a written port point lies on the border of its element → informational (SHOULD) |
+| T-ARCH-6-1.1 | CGML-ARCH-6-1 | X | a connection to an element (`X-ARCH-6-1-to-element`); to a level (`X-ARCH-6-1-to-level`) → rejected |
+| T-ARCH-6-1.2 | CGML-ARCH-6-1 | A | port to port, port to junction, junction to junction (`F-ARCH-MIN`, `F-ARCH-LEVELS`) → accepted |
+| T-ARCH-9-1.1 | CGML-ARCH-9-1 | X | a level inside a level (`X-ARCH-9-1-nested-level`) → rejected |
+| T-ARCH-9-1.2 | CGML-ARCH-9-1 | A | two levels, an element outside them (`F-ARCH-LEVELS`) → accepted |
+| T-ARCH-11-1.1 | CGML-ARCH-11-1 | A | comment links to an element, a port, a junction, a connection and a level (`F-ARCH-LINKS`) → accepted |
 
 ### 3.5 Integration tests (implementations under test)
 
@@ -383,14 +417,21 @@ that pass L1–L4.
 | T-10.3-2.1 | CGML-10.3-2 | I | every SM using a component defines it → informational (platform semantics) |
 | T-FA-4-4.1 | CGML-FA-4-4 | RT | alphabet comments without geometry round-trip with their bodies verbatim (`F-FA-ALPHABET`) |
 | T-FA-2.4-1.1 | CGML-FA-2.4-1 | I | execution semantics of an FA document → informational (executor behaviour) |
+| T-ARCH-3.1-1.2 | CGML-ARCH-3.1-1 | RT | `F-ARCH-*` round-trip → the `gFormat` value kept, the canonical dump equal |
+| T-ARCH-3.1-2.1 | CGML-ARCH-3.1-2 | X | `F-ARCH-MIN` read without the architecture option → rejected, the message naming an architecture (each library's own tests: the harness drivers read with the option) |
+| T-ARCH-3.1-2.2 | CGML-ARCH-3.1-2 | X | `F-ARCH-MIN` written in the yEd or the Lapki dialect → refused |
+| T-ARCH-4.1-4.1 | CGML-ARCH-4.1-4 | RT | the element bodies of `F-ARCH-LINKS`, `colour/ red` included, round-trip in order and verbatim |
+| T-ARCH-6-3.1 | CGML-ARCH-6-3 | A | the polyline, the source and target points and the label point of the data link of `F-ARCH-LINKS` → parsed and preserved in the canonical dump |
+| T-ARCH-9-3.1 | CGML-ARCH-9-3 | RT | `F-ARCH-LEVELS` round-trip → the level order kept |
+| T-ARCH-10-1.1 | CGML-ARCH-10-1 | RT | `architecture/ robot.graphml` of `F-ARCH-LINKS` kept as written |
 
 Plus the cross-cutting suites of §2.2 (`RT-ALL`, `VAL-OUT`, `TOL-EXT`, `GEO-AGNOSTIC`, `FIELD`).
 
 ## 4. Coverage summary
 
-- Requirements in the testing spec: **172** (all covered; sub-groups covered via their parent or item tests; 20 of them EXT-FA).
-- Test rows: **250**, ≈ 270 concrete cases counting multi-variant rows.
-- By layer: L1 = 10, L2 = 31, L3 = 89, L4 = 53, INT = 66 rows (+5 cross-cutting suites).
+- Requirements in the testing spec: **199** (all covered; sub-groups covered via their parent or item tests; 20 of them EXT-FA, 27 EXT-ARCH with their fixtures and rules pending).
+- Test rows: **283**, ≈ 315 concrete cases counting multi-variant rows (33 rows EXT-ARCH).
+- By layer: L1 = 10, L2 = 33, L3 = 101, L4 = 65, INT = 73 rows (+5 cross-cutting suites).
 - Every MUST with an [X] sense has at least one rejection test at exactly one layer; the
   `fixtures/negative` corpus carries one document per rejection rule of `cgmlval`.
 - Requirements checked at two layers get split ids (`T-6.1-1.2a` structure / `T-6.1-1.2b` value).

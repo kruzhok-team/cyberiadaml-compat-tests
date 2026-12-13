@@ -1,11 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Document Validator Specification
 
-Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.11) and
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.13). Specifies `cgmlval` — the standalone validator
+Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12) and
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.14). Specifies `cgmlval` — the standalone validator
 implementing the catalog's document layers L1–L4 and the canonical dump used as the reference
 output format by the later test harness.
 
-**Document version:** 1.11 (2026-10-26)
+**Document version:** 1.12 (2026-12-13), the architecture documents (§9, specified); 1.11
+(2026-10-26)
 
 ## 1. Purpose
 
@@ -50,7 +51,7 @@ integration harness and implementation drivers, per-profile certification report
     |    rules.py    |        |    model.py    | -model>|  checks_l3.py  |
     |   registry +   | -----> |    builder     |        |  checks_l4.py  |
     |     gating     |        | (actions, meta)|        |  checks_fa.py  |
-    +----------------+        +----------------+        | (alphabet.py)  |
+    +----------------+        +----------------+        | checks_arch.py |
             |                         |                 +----------------+
             | verdict                 | model                   | findings
             |                         |                         v
@@ -74,6 +75,9 @@ integration harness and implementation drivers, per-profile certification report
   unless the model is an FA document (`Document.is_fa`: the metadata parameter `type` is `fa`).
   `alphabet.py` parses the `FA_INPUT*`/`FA_OUTPUT*` bodies and translates the restricted regular
   expressions of `CGML-FA-4-2` into Python patterns for the membership rule.
+- `checks_arch.py` — the EXT-ARCH rules (testing spec §2.10, specified in §9), L2–L4; every
+  rule returns at once unless the model is an architecture (`Document.is_architecture`: the
+  `gFormat` value).
 - `rules.py`, `requirements.py`, `findings.py` — the rule registry with layer gating, the
   requirement table, and finding collection/rendering.
 - `dump.py` — the canonical dump writer; runs only on a document with no L1–L4 errors.
@@ -288,3 +292,94 @@ one mutation per rejection case; end-to-end dumps of complete example documents 
 hand-written expected dumps (derived from the standard, frozen, never regenerated to make a test
 pass); the registry-coverage audit of §5; and a report-only smoke run over the sample corpora of
 the sibling repositories.
+
+## 9. Architecture documents (EXT-ARCH, specified)
+
+A document whose `gFormat` is `Cyberiada-GraphML-Architecture-1.0` (`docs/ARCH-extension.md`)
+is an architecture. `cgmlval` judges every document by its `gFormat`, so it needs no option to
+read one; `CGML-5.4-2` admits the value. The rules of the state machines (the §2.4 rows of the
+testing spec: machines, states, pseudostates, transitions) do not run on an architecture, the
+`arch-*` rules run on nothing else. The XML layer, the keys, the comments and the geometry
+values keep their rules.
+
+```
+ graphml ── gFormat Cyberiada-GraphML-Architecture-1.0, keys
+   graph (the root, no dStateMachine)
+     node  CGML_META (dNote formal)                     Comment
+     node  element: dName, dData records, dGeometry rect Element
+       graph <id>:   node dVertex port, dName, point     Port
+     node  junction: dVertex junction, point             Junction
+     node  level: dName, dData level/ time/, rect        Level
+       graph <id>:   elements, junctions                 (the level's children)
+     node  comment (dNote)                               Comment
+     edge  port|junction -> port|junction, label/        Connection
+     edge  dPivot ...                                    CommentLink
+```
+
+**L2.** The tag tree of §2.8.1 with these changes: the root graph carries no `dStateMachine`;
+a node of the root or of a level is a comment (`dNote` first), a vertex (`dVertex` first) or a
+node with `dName` and `dData`; the nested graph of an element holds `port` vertices only, the
+nested graph of a level elements, junctions and comments; edges are children of the root only.
+The keys `dStateMachine`, `dRegion`, `dSubmachineState`, `dCollapsed`, `dFormalName` are
+errors (`CGML-ARCH-3.1-3`).
+
+**Model.** `Document.is_architecture` is set from `gFormat`; the document holds one
+`Architecture` instead of state machines:
+
+- `Architecture` — the metadata (`CGML_META`), the elements, the levels, the junctions, the
+  comments in document order, the connections and the comment links;
+- `Element` — id, name (`dName`), the records, rect, the ports;
+- `Port` — id, name, point; `Junction` — id, point;
+- `Level` — id, name, the records, rect, its elements, junctions and comments;
+- `Connection` — id, source, target, the records (`label/`), polyline, source and target
+  points, label geometry, color; `CommentLink` as in §6.
+
+A node of the root or of a level with `dName` and `dData` is a level when its first record is
+`level/`, otherwise an element. The records are the §6.9 grammar of the `CGML_META` and
+`CGML_COMPONENT` bodies: `name/ value` chunks separated by an empty line, the order preserved.
+
+**Rules.** ERROR unless marked; the gate `arch-format` (`CGML-ARCH-3.1-1`) registers without a
+callable, like `fa-type`.
+
+| Layer | Rule | Requirement |
+|---|---|---|
+| L2 | `arch-keys`, `arch-edge-placement` | 3.1-3, 3.2-2 |
+| L3 | `arch-element-name`, `arch-element-type`, `arch-record-names`, `arch-vertex-kind`, `arch-junction-geometry`, `arch-connection-data`, `arch-run`, `arch-level-time` | 4.1-1, 4.1-2, 4.1-3, 5-1, 5.2-1, 6-2, 8-1, 9-2 |
+| L3 | `arch-meta-params`, `arch-formal-comments` (WARNING) | 3.3-2, 11-2 |
+| L4 | `arch-single-root`, `arch-meta`, `arch-element-unique`, `arch-ports`, `arch-port-names`, `arch-connection-ends`, `arch-levels`, `arch-comment-subjects` | 3.2-1, 3.3-1, 4.1-1, 5.1-1, 5.1-2, 6-1, 9-1, 11-1 |
+| L4 | `arch-edge-order`, `arch-port-border` (WARNING) | 3.2-3, 5.1-3 |
+
+The requirement numbers are `CGML-ARCH-<n>`. Until the rules exist, their requirements are
+`pending` in `requirements.py`.
+
+**Dump.** The §7 format with an `architecture:` block in place of the state machines. Elements,
+levels, junctions, ports and comments sort by id, connections and comment links by (source,
+target, id); the records keep their document order, as the behaviour blocks do:
+
+```
+cgml-canonical-dump 1
+format: "Cyberiada-GraphML-Architecture-1.0"
+geometry-mode: short
+meta:
+  param "geometry": "short"
+  param "name": "Вольтметр-регистратор"
+  param "platform": "ArduinoUno"
+architecture:
+  comment "nMeta" formal:
+    name: "CGML_META"
+  element "R1":
+    name: "R1"
+    record "type": "resistor"
+    record "R": "22 kOhm"
+    geometry: rect 120.00 65.00 80.00 30.00
+    port "R1:1":
+      name: "1"
+    port "R1:2":
+      name: "2"
+  junction "j1":
+    geometry: point 245.00 80.00
+  connection "w2": "R1:2" -> "j1"
+```
+
+A level dumps as `level "id":` with its name, records, geometry and children; a connection's
+`label/` as `record "label": "…"`, its geometry with the §7 transition lines.
