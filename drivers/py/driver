@@ -59,7 +59,7 @@ def info():
         # the core reads and writes the extension profiles as well
         version += "+core"
         profiles += ["EXT-COMPLETENESS", "EXT-DISPLAY", "EXT-PLATFORM",
-                     "EXT-FA"]
+                     "EXT-FA", "EXT-ARCH"]
     print(json.dumps({"name": "cyberiadaml-py", "version": version,
                       "profiles": profiles}))
     return 0
@@ -68,10 +68,11 @@ def info():
 def convert(src, dst):
     core = _core()
     if core is not None:
-        # the core reads strictly, as the c driver does
+        # the core reads strictly, as the c driver does, with the
+        # architecture option of EXT-ARCH
         try:
             output = core.write(core.read(pathlib.Path(src).read_bytes(),
-                                          strict=True))
+                                          strict=True, architecture=True))
         except core.CGMLError as err:
             print("rejected by cyberiadaml-py: %s" % err, file=sys.stderr)
             return 2
