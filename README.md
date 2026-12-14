@@ -8,8 +8,8 @@ details. The standard document are stated in the `docs/PNST_984-2024.md` and the
 `docs/PNST_1044-2025.md` files. The deterministic finite automaton extension of the
 standards (ПРИМС:КА, the `EXT-FA` profile) is stated in `docs/FA-extension.md`.
 The architecture document dialect `Cyberiada-GraphML-Architecture-1.0` is drafted in
-`docs/ARCH-extension.md` (experimental); its `EXT-ARCH` profile is specified in the testing
-documents below, the rules and the fixtures are not written yet.
+`docs/ARCH-extension.md` (experimental); its `EXT-ARCH` profile is in the testing documents
+below, checked by `cgmlval` on the examples of `fixtures/arch/`.
 The base standards of the platform, PNST 982-2024 (general principles) and PNST 983-2024
 (terms and definitions), are stated in the `docs/PNST_982-2024.md` and the
 `docs/PNST_983-2024.md` files (first drafts).

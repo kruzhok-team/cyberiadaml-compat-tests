@@ -1,11 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Document Validator Specification
 
 Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12) and
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.14). Specifies `cgmlval` — the standalone validator
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.16). Specifies `cgmlval` — the standalone validator
 implementing the catalog's document layers L1–L4 and the canonical dump used as the reference
 output format by the later test harness.
 
-**Document version:** 1.13 (2026-12-14), the §9 dump order with the hand examples (the levels
+**Document version:** 1.14 (2026-12-14), the architecture rules and dump implemented (§9);
+1.13 (2026-12-14), the §9 dump order with the hand examples (the levels
 in their document order); 1.12 (2026-12-13), the architecture documents (§9, specified); 1.11
 (2026-10-26)
 
@@ -128,8 +129,8 @@ not in a trailing block, non-empty `dRegion`/`dCollapsed` marker values, reserve
 vertices, `transitionOrder` values, and the geometry-kind and geometry-mode consistency rows of
 §7.2. INFO-level rows include the edge-id template and the absence of an initial pseudostate in a
 state machine (`CGML-6.4-4-2`: the standard admits intermediate documents, §1). The registry holds
-128 standard rules: 95 ERROR, 13 WARNING, 20 INFO (L1 7, L2 27, L3 53, L4 41), 18 of them the
-EXT-FA rules, plus the 16 Lapki dialect rules of L0.
+151 standard rules: 114 ERROR, 17 WARNING, 20 INFO (L1 7, L2 29, L3 64, L4 51), 18 of them the
+EXT-FA rules and 23 the EXT-ARCH rules, plus the 16 Lapki dialect rules of L0.
 
 ## 5. Rules and requirement mapping
 
@@ -294,14 +295,15 @@ hand-written expected dumps (derived from the standard, frozen, never regenerate
 pass); the registry-coverage audit of §5; and a report-only smoke run over the sample corpora of
 the sibling repositories.
 
-## 9. Architecture documents (EXT-ARCH, specified)
+## 9. Architecture documents (EXT-ARCH)
 
 A document whose `gFormat` is `Cyberiada-GraphML-Architecture-1.0` (`docs/ARCH-extension.md`)
 is an architecture. `cgmlval` judges every document by its `gFormat`, so it needs no option to
 read one; `CGML-5.4-2` admits the value. The rules of the state machines (the §2.4 rows of the
 testing spec: machines, states, pseudostates, transitions) do not run on an architecture, the
 `arch-*` rules run on nothing else. The XML layer, the keys, the comments and the geometry
-values keep their rules.
+values keep their rules, except the edge id template of the transitions (`CGML-5.8-2`); the
+Lapki dialect pass (§3) leaves an architecture untouched.
 
 ```
  graphml ── gFormat Cyberiada-GraphML-Architecture-1.0, keys
@@ -350,8 +352,9 @@ callable, like `fa-type`.
 | L4 | `arch-single-root`, `arch-meta`, `arch-element-unique`, `arch-ports`, `arch-port-names`, `arch-connection-ends`, `arch-levels`, `arch-comment-subjects` | 3.2-1, 3.3-1, 4.1-1, 5.1-1, 5.1-2, 6-1, 9-1, 11-1 |
 | L4 | `arch-edge-order`, `arch-port-border` (WARNING) | 3.2-3, 5.1-3 |
 
-The requirement numbers are `CGML-ARCH-<n>`. Until the rules exist, their requirements are
-`pending` in `requirements.py`.
+The requirement numbers are `CGML-ARCH-<n>`. The examples of `fixtures/arch/` are in
+`manifest.json`; a document with a SHOULD finding (`X-ARCH-3.3-2-*`, `X-ARCH-11-2-*`) is a
+positive with a `report` key: valid, warned for that requirement, and kept on a round trip.
 
 **Dump.** The §7 format with an `architecture:` block in place of the state machines. The levels
 come first in their document order (it is semantic, `CGML-ARCH-9-3`); the other nodes of the

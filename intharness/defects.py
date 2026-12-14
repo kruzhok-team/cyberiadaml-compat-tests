@@ -74,10 +74,15 @@ def _add(clusters, signature, channel, kind, fixture, evidence,
     entry["blocked"].update(blocked)
 
 
-def cluster_driver(result, manifest):
-    """Cluster one driver's positive-channel findings by signature."""
+def cluster_driver(result, manifest, profiles=None):
+    """Cluster one driver's positive-channel findings by signature; with the
+    claimed profiles, the architectures a library must refuse are left out
+    (judged by verdicts.refuses)."""
+    from intharness.verdicts import refuses
     clusters = {}
     for name, entry in sorted(result["positive"].items()):
+        if profiles is not None and refuses(manifest[name], profiles):
+            continue
         reqs = manifest[name].get("requirements", [])
         outcome = entry["outcome"]
         diagnostic = entry.get("diagnostic", "")

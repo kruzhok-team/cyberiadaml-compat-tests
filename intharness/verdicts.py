@@ -22,7 +22,7 @@
 
 import re
 
-from cgmlval.requirements import REQUIREMENTS, VALIDATOR
+from cgmlval.requirements import EXT_ARCH, REQUIREMENTS, VALIDATOR
 
 PASS = "pass"
 FAIL = "fail"
@@ -45,6 +45,7 @@ class DriverVerdicts:
         self.verdicts = {}
         self.reasons = {}
         self.tolerance = []   # not-claimed fixtures the library refused
+        self.misreads = []    # architectures converted without EXT-ARCH
 
     def _set(self, req, verdict, reason=None):
         if req not in REQUIREMENTS \
@@ -80,6 +81,12 @@ def _cited(validate_errors):
             yield match.group(1)
 
 
+def refuses(meta, profiles):
+    """An architecture is refused by a library not claiming EXT-ARCH
+    (CGML-ARCH-3.1-2): the refusal is right, a conversion a misread."""
+    return meta.get("profile") == EXT_ARCH and EXT_ARCH not in profiles
+
+
 def judge_driver(result, manifest, profiles):
     """Fold one driver's channel results into requirement verdicts."""
     verdicts = DriverVerdicts(profiles)
@@ -88,6 +95,10 @@ def judge_driver(result, manifest, profiles):
         claimed = meta.get("profile", "CORE") in profiles
         reqs = meta.get("requirements", [])
         outcome = entry["outcome"]
+        if refuses(meta, profiles):
+            if outcome == "converted":
+                verdicts.misreads.append(name)
+            continue
         if outcome != "converted":
             reason = "%s: %s (%s)" % (name, outcome,
                                       entry.get("diagnostic", ""))

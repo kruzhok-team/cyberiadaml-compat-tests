@@ -5,8 +5,9 @@ check every requirement of the testing specification and organizes the testing p
 validation layers built on widely available tools. Implementation of these tests on the
 available libraries is planned separately.
 
-**Document version:** 1.15 (2026-12-14), the EXT-ARCH documents written by hand (`fixtures/arch/`,
-the rules pending); 1.14 (2026-12-13), the EXT-ARCH tests specified; 1.13 (2026-10-26)
+**Document version:** 1.16 (2026-12-14), the EXT-ARCH examples in the manifest (the `report`
+documents with hand dumps); 1.15 (2026-12-14), the EXT-ARCH documents written by hand
+(`fixtures/arch/`, the rules pending); 1.14 (2026-12-13), the EXT-ARCH tests specified; 1.13 (2026-10-26)
 
 ## 1. Testing layers
 
@@ -113,8 +114,9 @@ respect, named in its test row.
 The `F-ARCH-*` fixtures join `RT-ALL` and `VAL-OUT` for the implementations claiming EXT-ARCH,
 read with their architecture option; for the others they are the refusal of `T-ARCH-3.1-2.1`.
 They are in `fixtures/arch/` with their hand dumps, the `X-ARCH-*` negatives in
-`fixtures/arch/negative/`; `fixtures/arch/pending.json` holds their manifest entries (`report`
-for a SHOULD finding), kept out of `manifest.json` until `cgmlval` reads the dialect.
+`fixtures/arch/negative/`. The two "reported, kept" documents (`T-ARCH-3.3-2.1`,
+`T-ARCH-11-2.1`) are positives of `manifest.json` with a `report` key and hand dumps: valid,
+warned, and kept by a round trip.
 `F-ARCH-VOLTMETER` and `F-ARCH-HSMBOX` are copies of the project files
 (hsm-physics-course `projects/voltmeter/instrument-arch.graphml`, hsm-box
 `hsm-box-arch.graphml`).
@@ -338,12 +340,12 @@ for a SHOULD finding), kept out of `manifest.json` until `cgmlval` reads the dia
 | T-FA-4-3.1 | CGML-FA-4-3 | A | every symbol in its declared alphabet (`F-FA-ALPHABET`) → accepted |
 | T-FA-4-3.2 | CGML-FA-4-3 | X | a transition symbol outside the declared `FA_INPUT` (`X-FA-4-3-symbol-not-in-alphabet`) → rejected |
 | T-ARCH-3.2-1.1 | CGML-ARCH-3.2-1 | X | two top-level graphs (`X-ARCH-3.2-1-two-graphs`) → rejected |
-| T-ARCH-3.2-3.1 | CGML-ARCH-3.2-3 | W | written documents place the edges after the nodes of the root → informational (SHOULD) |
+| T-ARCH-3.2-3.1 | CGML-ARCH-3.2-3 | W | written documents place the edges after the nodes of the root, as `F-ARCH-LINKS` does → informational (SHOULD) |
 | T-ARCH-3.3-1.1 | CGML-ARCH-3.3-1 | X | no `CGML_META` (`X-ARCH-3.3-1-no-meta`); `CGML_META` without `platform` (`X-ARCH-3.3-1-no-platform`) → rejected |
 | T-ARCH-4.1-1.2 | CGML-ARCH-4.1-1 | X | two elements named `R1`, one of them in a level (`X-ARCH-4.1-1-duplicate`) → rejected |
 | T-ARCH-5.1-1.1 | CGML-ARCH-5.1-1 | X | a port in the root (`X-ARCH-5.1-1-port-in-root`); a port without `dName` (`X-ARCH-5.1-1-port-no-name`); a junction in the nested graph of an element (`X-ARCH-5.1-1-junction-in-element`) → rejected |
 | T-ARCH-5.1-2.1 | CGML-ARCH-5.1-2 | X | two ports `1` of one element (`X-ARCH-5.1-2-duplicate-port`) → rejected |
-| T-ARCH-5.1-3.1 | CGML-ARCH-5.1-3 | W | a written port point lies on the border of its element → informational (SHOULD) |
+| T-ARCH-5.1-3.1 | CGML-ARCH-5.1-3 | W | a written port point lies on the border of its element, as the ports of `F-ARCH-LINKS` do → informational (SHOULD) |
 | T-ARCH-6-1.1 | CGML-ARCH-6-1 | X | a connection to an element (`X-ARCH-6-1-to-element`); to a level (`X-ARCH-6-1-to-level`) → rejected |
 | T-ARCH-6-1.2 | CGML-ARCH-6-1 | A | port to port, port to junction, junction to junction (`F-ARCH-MIN`, `F-ARCH-LEVELS`) → accepted |
 | T-ARCH-9-1.1 | CGML-ARCH-9-1 | X | a level inside a level (`X-ARCH-9-1-nested-level`) → rejected |

@@ -102,8 +102,8 @@ class Context:
 
 def load_checks():
     """Import the check modules so that their rules register."""
-    from cgmlval import (checks_fa, checks_l3, checks_l4,  # noqa: F401
-                         dialect, tagtree, xmlload)
+    from cgmlval import (checks_arch, checks_fa, checks_l3,  # noqa: F401
+                         checks_l4, dialect, tagtree, xmlload)
 
 
 def run_layer(ctx, layer):

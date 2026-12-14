@@ -35,6 +35,9 @@ POSITIVE = sorted(name for name, entry in MANIFEST["fixtures"].items()
                   if "reject" not in entry)
 NEGATIVE = sorted(name for name, entry in MANIFEST["fixtures"].items()
                   if "reject" in entry)
+# valid documents with a SHOULD finding, kept on a round trip
+REPORTED = sorted(name for name, entry in MANIFEST["fixtures"].items()
+                  if "report" in entry)
 
 
 def run(name):
@@ -68,6 +71,14 @@ def test_negative_fixture_rejected_for_its_requirement(name):
     assert expected in found, (expected, sorted(found))
 
 
+@pytest.mark.parametrize("name", REPORTED)
+def test_reported_fixture_warns_for_its_requirement(name):
+    ctx = run(name)
+    expected = MANIFEST["fixtures"][name]["report"]
+    found = {f.req for f in ctx.report.findings if f.severity == "WARNING"}
+    assert expected in found, (expected, sorted(found))
+
+
 @pytest.mark.parametrize("pair", MANIFEST["twins"],
                          ids=lambda p: "=".join(p))
 def test_twin_fixtures_dump_identically(pair):
@@ -82,6 +93,8 @@ def test_manifest_names_known_files_and_requirements():
         assert (FIXTURES / (name + ".graphml")).is_file(), name
         for req in entry.get("requirements", []):
             assert req in REQUIREMENTS, (name, req)
+        if "report" in entry:
+            assert entry["report"] in entry["requirements"], name
         if "reject" in entry:
             assert entry["reject"] in REQUIREMENTS, name
         else:

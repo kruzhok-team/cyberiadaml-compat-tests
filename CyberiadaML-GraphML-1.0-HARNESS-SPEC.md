@@ -1,12 +1,14 @@
 # CyberiadaML-GraphML 1.0 — Compatibility Harness Specification
 
 Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12),
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.14) and
-`CyberiadaML-GraphML-1.0-VALIDATOR-SPEC.md` (v1.12). Specifies the conformance fixture corpus,
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.16) and
+`CyberiadaML-GraphML-1.0-VALIDATOR-SPEC.md` (v1.14). Specifies the conformance fixture corpus,
 the implementation driver contract and the `intharness` runner that compares the CGML libraries
 against the standard and against each other.
 
-**Document version:** 1.4 (2026-12-13), the EXT-ARCH profile (specified); 1.3 (2026-10-26)
+**Document version:** 1.5 (2026-12-14), the EXT-ARCH profile run: the misread architectures
+of a library not claiming it; 1.4 (2026-12-13), the EXT-ARCH profile (specified); 1.3
+(2026-10-26)
 
 ## 1. Purpose
 
@@ -167,7 +169,8 @@ Rejections with byte-identical diagnostics are indistinguishable to the harness 
 cluster listing all affected fixtures. The dump signature is approximate by design — one root
 cause can surface as several signatures; the registry below merges them. Accepted negative
 fixtures are not clustered: they collapse into a single per-driver *missing rejections* table
-(fixture, requirement, level).
+(fixture, requirement, level). Nor are the `F-ARCH-*` fixtures of a library not claiming
+EXT-ARCH: its refusal is right, and a conversion is listed under *misread architectures*.
 
 **Registry.** `defects.json` at the repository root maps signatures to stable, hand-curated
 records:

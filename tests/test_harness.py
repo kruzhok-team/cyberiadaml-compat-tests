@@ -22,6 +22,7 @@
 
 import stat
 
+from intharness import defects
 from intharness import drivers as drv
 from intharness.runner import _first_diff
 
@@ -106,6 +107,28 @@ def test_verdict_mapping():
     assert verdicts.tolerance and "ext/F-B" in verdicts.tolerance[0]
     assert table["CGML-6.2-1"] == vmod.NOT_TESTED
     assert table["CGML-5.1-1"] == vmod.NOT_COVERED
+
+
+def test_architecture_refused_without_ext_arch():
+    from intharness import verdicts as vmod
+    manifest = {
+        "arch/F-A": {"profile": "EXT-ARCH", "requirements": ["CGML-ARCH-6-1"]},
+        "arch/F-B": {"profile": "EXT-ARCH", "requirements": ["CGML-ARCH-8-1"]},
+    }
+    result = {"positive": {
+        "arch/F-A": {"outcome": "rejected", "diagnostic": "unknown gFormat"},
+        "arch/F-B": {"outcome": "converted", "validate_errors": [],
+                     "dump_equal": False}}, "negative": {}}
+    verdicts = vmod.judge_driver(result, manifest, ["CORE"])
+    table = verdicts.table()
+    assert verdicts.tolerance == []
+    assert verdicts.misreads == ["arch/F-B"]
+    assert table["CGML-ARCH-6-1"] == vmod.NOT_CLAIMED
+    assert table["CGML-ARCH-8-1"] == vmod.NOT_CLAIMED
+    assert defects.cluster_driver(result, manifest, ["CORE"]) == {}
+    claimed = vmod.judge_driver(result, manifest, ["CORE", "EXT-ARCH"])
+    assert claimed.table()["CGML-ARCH-6-1"] == vmod.FAIL
+    assert claimed.misreads == []
 
 
 def test_crash_headline():

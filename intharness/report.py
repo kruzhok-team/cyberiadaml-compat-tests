@@ -165,7 +165,7 @@ def _render_record(driver, record, total_positive):
 
 
 def render_driver(driver, info, records, missing, tolerance, date,
-                  corpus_rev, total_positive):
+                  corpus_rev, total_positive, misreads=()):
     """Render the defect report of one library; return the text."""
     lines = ["# %s %s — defect report" % (info.get("name"),
                                           info.get("version")), ""]
@@ -200,6 +200,15 @@ def render_driver(driver, info, records, missing, tolerance, date,
         lines.append("")
         for reason in tolerance:
             lines.append("- %s" % reason)
+        lines.append("")
+    if misreads:
+        lines.append("## Misread architectures")
+        lines.append("")
+        lines.append("Architecture documents converted although the library "
+                     "does not claim EXT-ARCH (`CGML-ARCH-3.1-2`):")
+        lines.append("")
+        for name in misreads:
+            lines.append("- `%s`" % name)
         lines.append("")
     return "\n".join(lines) + "\n"
 
@@ -296,13 +305,14 @@ def render_all(report, manifest, registry, date, corpus_rev):
         info = report["drivers"][name]["info"]
         profiles = info.get("profiles", [])
         judged[name] = verdicts_mod.judge_driver(result, manifest, profiles)
-        clusters = defects_mod.cluster_driver(result, manifest)
+        clusters = defects_mod.cluster_driver(result, manifest, profiles)
         records = defects_mod.assign(name, clusters, registry)
         defect_records[name] = records
         files[name + ".md"] = render_driver(
             name, info, records,
             defects_mod.missing_rejections(result, manifest),
-            judged[name].tolerance, date, corpus_rev, total_positive)
+            judged[name].tolerance, date, corpus_rev, total_positive,
+            judged[name].misreads)
     files["REPORT.md"] = render_summary(report, judged, defect_records,
                                         date, corpus_rev)
     return files
