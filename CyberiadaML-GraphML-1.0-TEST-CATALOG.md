@@ -5,8 +5,8 @@ check every requirement of the testing specification and organizes the testing p
 validation layers built on widely available tools. Implementation of these tests on the
 available libraries is planned separately.
 
-**Document version:** 1.14 (2026-12-13), the EXT-ARCH tests (specified, the fixtures and the rules
-pending); 1.13 (2026-10-26)
+**Document version:** 1.15 (2026-12-14), the EXT-ARCH documents written by hand (`fixtures/arch/`,
+the rules pending); 1.14 (2026-12-13), the EXT-ARCH tests specified; 1.13 (2026-10-26)
 
 ## 1. Testing layers
 
@@ -112,6 +112,12 @@ respect, named in its test row.
 
 The `F-ARCH-*` fixtures join `RT-ALL` and `VAL-OUT` for the implementations claiming EXT-ARCH,
 read with their architecture option; for the others they are the refusal of `T-ARCH-3.1-2.1`.
+They are in `fixtures/arch/` with their hand dumps, the `X-ARCH-*` negatives in
+`fixtures/arch/negative/`; `fixtures/arch/pending.json` holds their manifest entries (`report`
+for a SHOULD finding), kept out of `manifest.json` until `cgmlval` reads the dialect.
+`F-ARCH-VOLTMETER` and `F-ARCH-HSMBOX` are copies of the project files
+(hsm-physics-course `projects/voltmeter/instrument-arch.graphml`, hsm-box
+`hsm-box-arch.graphml`).
 
 ## 3. Test list by layer
 

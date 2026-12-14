@@ -5,7 +5,8 @@ Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12) and
 implementing the catalog's document layers L1–L4 and the canonical dump used as the reference
 output format by the later test harness.
 
-**Document version:** 1.12 (2026-12-13), the architecture documents (§9, specified); 1.11
+**Document version:** 1.13 (2026-12-14), the §9 dump order with the hand examples (the levels
+in their document order); 1.12 (2026-12-13), the architecture documents (§9, specified); 1.11
 (2026-10-26)
 
 ## 1. Purpose
@@ -352,9 +353,11 @@ callable, like `fa-type`.
 The requirement numbers are `CGML-ARCH-<n>`. Until the rules exist, their requirements are
 `pending` in `requirements.py`.
 
-**Dump.** The §7 format with an `architecture:` block in place of the state machines. Elements,
-levels, junctions, ports and comments sort by id, connections and comment links by (source,
-target, id); the records keep their document order, as the behaviour blocks do:
+**Dump.** The §7 format with an `architecture:` block in place of the state machines. The levels
+come first in their document order (it is semantic, `CGML-ARCH-9-3`); the other nodes of the
+root or of a level (elements, junctions, comments) sort by id together, as the children of a
+state machine do, and the ports of an element by id; connections and comment links sort by
+(source, target, id); the records keep their document order, as the behaviour blocks do:
 
 ```
 cgml-canonical-dump 1
@@ -365,8 +368,6 @@ meta:
   param "name": "Вольтметр-регистратор"
   param "platform": "ArduinoUno"
 architecture:
-  comment "nMeta" formal:
-    name: "CGML_META"
   element "R1":
     name: "R1"
     record "type": "resistor"
@@ -378,6 +379,8 @@ architecture:
       name: "2"
   junction "j1":
     geometry: point 245.00 80.00
+  comment "nMeta" formal:
+    name: "CGML_META"
   connection "w2": "R1:2" -> "j1"
 ```
 
