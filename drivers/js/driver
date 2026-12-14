@@ -51,6 +51,9 @@ function info() {
         version += "+core";
         profiles.push("EXT-COMPLETENESS", "EXT-DISPLAY", "EXT-PLATFORM",
                       "EXT-FA");
+        if (lib.core.FORMAT_ARCHITECTURE !== undefined) {
+            profiles.push("EXT-ARCH");
+        }
     }
     process.stdout.write(JSON.stringify(
         {name: "cyberiadaml-js", version: version, profiles: profiles}) + "\n");
@@ -62,9 +65,11 @@ function convert(src, dst) {
     let output;
     try {
         if (lib.core !== undefined) {
-            // the standard core of 2.0 reads strictly, as the c and py drivers do
+            // the standard core of 2.0 reads strictly, as the c and py drivers do,
+            // with the architecture option of EXT-ARCH when the core has it
             const data = new Uint8Array(fs.readFileSync(src));
-            output = lib.core.write(lib.core.read(data, {strict: true}));
+            const architecture = lib.core.FORMAT_ARCHITECTURE !== undefined;
+            output = lib.core.write(lib.core.read(data, {strict: true, architecture}));
         } else {
             output = lib.exportGraphml(lib.parseCGML(fs.readFileSync(src, "utf8")));
         }
