@@ -39,6 +39,7 @@ FORMAL_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z_0-9]*$")
 TIME_RE = re.compile(r"^[0-9]+(\.[0-9]+)? [pnumkMG]?s$")
 TYPE_RECORD = "type"
 RUN_RECORD = "run"
+REFERENCE_RECORD = "architecture"
 LEVEL_RECORD = "level"
 TIME_RECORD = "time"
 LABEL_RECORD = "label"
@@ -180,6 +181,17 @@ def run_record(ctx):
                      elem=element.elem)
 
 
+@rule("arch-reference", "CGML-ARCH-10-1", 3, ERROR,
+      "the architecture/ of an element is a non-empty path")
+def reference_record(ctx):
+    for element in _elements(ctx):
+        for rec in element.records:
+            if rec.name == REFERENCE_RECORD and not rec.value.strip():
+                ctx.emit("arch-reference",
+                         "element %r: architecture/ is empty" % element.id,
+                         elem=element.elem)
+
+
 @rule("arch-level-time", "CGML-ARCH-9-2", 3, ERROR,
       "the time/ of a level is a number and a time unit")
 def level_time(ctx):
@@ -236,7 +248,8 @@ def single_root(ctx):
 
 
 @rule("arch-meta", "CGML-ARCH-3.3-1", 4, ERROR,
-      "the root holds one unlinked CGML_META with name/ and platform/")
+      "the root holds one unlinked CGML_META with name/, and platform/ when "
+      "an element has run/")
 def meta(ctx):
     archs = _architectures(ctx)
     if not archs:
@@ -250,7 +263,10 @@ def meta(ctx):
     for extra in metas[1:]:
         ctx.emit("arch-meta", "a second CGML_META %r" % extra.id,
                  elem=extra.elem)
-    for name in ("name", "platform"):
+    required = ["name"]
+    if any(r.name == RUN_RECORD for e in _elements(ctx) for r in e.records):
+        required.append("platform")
+    for name in required:
         if doc.param(name) is None:
             ctx.emit("arch-meta", "CGML_META has no %s/" % name,
                      elem=doc.meta_comment.elem)
@@ -338,6 +354,23 @@ def levels(ctx):
             if child.name is None:
                 ctx.emit("arch-levels", "level %r has no dName" % child.id,
                          elem=child.elem)
+
+
+@rule("arch-mark", "CGML-ARCH-9-4", 4, ERROR,
+      "the level/ of CGML_META excludes the level nodes, its time/ is a time")
+def mark(ctx):
+    if not _arch(ctx) or ctx.model.meta_comment is None:
+        return
+    elem = ctx.model.meta_comment.elem
+    kind, time = ctx.model.param(LEVEL_RECORD), ctx.model.param(TIME_RECORD)
+    if kind is not None and not kind.strip():
+        ctx.emit("arch-mark", "CGML_META: level/ is empty", elem=elem)
+    if time is not None and not TIME_RE.match(time.strip()):
+        ctx.emit("arch-mark", "CGML_META: time/ %r is not a time" % time,
+                 elem=elem)
+    if kind is not None and any(isinstance(n, Level) for n in _nodes(ctx)):
+        ctx.emit("arch-mark", "level/ in CGML_META beside a level node",
+                 elem=elem)
 
 
 @rule("arch-comment-subjects", "CGML-ARCH-11-1", 4, ERROR,

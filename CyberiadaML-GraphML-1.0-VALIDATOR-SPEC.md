@@ -1,11 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Document Validator Specification
 
-Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12) and
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.16). Specifies `cgmlval` — the standalone validator
+Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.13) and
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.17). Specifies `cgmlval` — the standalone validator
 implementing the catalog's document layers L1–L4 and the canonical dump used as the reference
 output format by the later test harness.
 
-**Document version:** 1.14 (2026-12-14), the architecture rules and dump implemented (§9);
+**Document version:** 1.15 (2026-12-15), the rules `arch-reference` and `arch-mark` (§9);
+1.14 (2026-12-14), the architecture rules and dump implemented (§9);
 1.13 (2026-12-14), the §9 dump order with the hand examples (the levels
 in their document order); 1.12 (2026-12-13), the architecture documents (§9, specified); 1.11
 (2026-10-26)
@@ -347,9 +348,9 @@ callable, like `fa-type`.
 | Layer | Rule | Requirement |
 |---|---|---|
 | L2 | `arch-keys`, `arch-edge-placement` | 3.1-3, 3.2-2 |
-| L3 | `arch-element-name`, `arch-element-type`, `arch-record-names`, `arch-vertex-kind`, `arch-junction-geometry`, `arch-connection-data`, `arch-run`, `arch-level-time` | 4.1-1, 4.1-2, 4.1-3, 5-1, 5.2-1, 6-2, 8-1, 9-2 |
+| L3 | `arch-element-name`, `arch-element-type`, `arch-record-names`, `arch-vertex-kind`, `arch-junction-geometry`, `arch-connection-data`, `arch-run`, `arch-reference`, `arch-level-time` | 4.1-1, 4.1-2, 4.1-3, 5-1, 5.2-1, 6-2, 8-1, 10-1, 9-2 |
 | L3 | `arch-meta-params`, `arch-formal-comments` (WARNING) | 3.3-2, 11-2 |
-| L4 | `arch-single-root`, `arch-meta`, `arch-element-unique`, `arch-ports`, `arch-port-names`, `arch-connection-ends`, `arch-levels`, `arch-comment-subjects` | 3.2-1, 3.3-1, 4.1-1, 5.1-1, 5.1-2, 6-1, 9-1, 11-1 |
+| L4 | `arch-single-root`, `arch-meta`, `arch-element-unique`, `arch-ports`, `arch-port-names`, `arch-connection-ends`, `arch-levels`, `arch-mark`, `arch-comment-subjects` | 3.2-1, 3.3-1, 4.1-1, 5.1-1, 5.1-2, 6-1, 9-1, 9-4, 11-1 |
 | L4 | `arch-edge-order`, `arch-port-border` (WARNING) | 3.2-3, 5.1-3 |
 
 The requirement numbers are `CGML-ARCH-<n>`. The examples of `fixtures/arch/` are in

@@ -12,9 +12,11 @@
 
 **Extension under test:** ПРИМС:КА — `docs/FA-extension.md` 0.3 (2026-10-26), the deterministic finite automaton extension of ПРИМС and CGML; its rows (§2.9) cite the clause numbers of that document.
 
-**Dialect under test:** `Cyberiada-GraphML-Architecture-1.0` — `docs/ARCH-extension.md` 0.1 (2026-12-13), the architecture document of a target system on the CGML base; its rows (§2.10) cite the clause numbers of that document. Specified, not checked yet: the rows are `pending` in the requirement table.
+**Dialect under test:** `Cyberiada-GraphML-Architecture-1.0` — `docs/ARCH-extension.md` 0.2 (2026-12-15), the architecture document of a target system on the CGML base; its rows (§2.10) cite the clause numbers of that document.
 
-**Document version:** 1.12 (2026-12-13), the EXT-ARCH profile (§2.10); 1.11 (2026-10-26)
+**Document version:** 1.13 (2026-12-15), EXT-ARCH of `ARCH-extension.md` 0.2: the platform of the
+documents with programs only, the level of a whole diagram, the references; 1.12 (2026-12-13), the
+EXT-ARCH profile (§2.10); 1.11 (2026-10-26)
 
 ## 1. Purpose
 
@@ -45,7 +47,7 @@ The standard itself separates a mandatory base from optional extensions; compati
 | **EXT-DISPLAY** | §9: full geometry, color marking, comment markup | declared per implementation |
 | **EXT-PLATFORM** | §10: formal names, initialization comments, dynamic components | declared per implementation |
 | **EXT-FA** | ПРИМС:КА (`docs/FA-extension.md` 0.3): deterministic finite automaton diagrams, selected by `type/ fa` in the document metadata (§2.9) | declared per implementation |
-| **EXT-ARCH** | the architecture dialect (`docs/ARCH-extension.md` 0.1): elements, ports, junctions, connections and levels of a target system, selected by the `gFormat` value `Cyberiada-GraphML-Architecture-1.0` (§2.10) | declared per implementation |
+| **EXT-ARCH** | the architecture dialect (`docs/ARCH-extension.md` 0.2): elements, ports, junctions, connections and levels of a target system, selected by the `gFormat` value `Cyberiada-GraphML-Architecture-1.0` (§2.10) | declared per implementation |
 
 An implementation not claiming an extension profile must still not mis-parse core content of documents that contain extension keys (unknown-but-declared keys are GraphML data and must be tolerated on read).
 
@@ -453,7 +455,7 @@ set of its direct children.
 
 - `CGML-FA-2.4-1` MAY: an executor runs an FA document with one active state, selects the transition by the event of the active state or, failing that, of its nearest ancestor, rejects the tape on a symbol with no transition, and issues `EOF` once after the last symbol; outside the scope of the document validator. [X]
 
-### 2.10 Architecture — EXT-ARCH dialect (`docs/ARCH-extension.md` 0.1)
+### 2.10 Architecture — EXT-ARCH dialect (`docs/ARCH-extension.md` 0.2)
 
 An architecture document describes a target system: its elements, their ports, the junctions,
 the connections and the optional levels. It is a dialect on the CGML base objects, not a state
@@ -461,7 +463,7 @@ machine document. The rows below apply only to a document whose `gFormat` is
 `Cyberiada-GraphML-Architecture-1.0`; the rows of §2.2–§2.9 apply to it only where a row below
 names them (the XML layer, the keys, the comments, the geometry values). Clause numbers are
 those of `docs/ARCH-extension.md`. Its rules ARCH-1..ARCH-8 (clause 12) are these rows; ARCH-9..
-ARCH-15 need an element library and a platform description and are the checks of the project
+ARCH-16 need an element library and a platform description and are the checks of the project
 tools (CyberiadaPro, `EDIT-ARCH`), outside this profile.
 
 Terms: a *body* is the `dData` text of a node split into *records* by the §6.9 grammar
@@ -478,7 +480,7 @@ edge that is not a comment link.
 - `CGML-ARCH-3.2-1` MUST: the document holds exactly one top-level graph, the root, with no type marker and no name (ARCH-2). [R/W/X]
 - `CGML-ARCH-3.2-2` MUST: every edge of the document is a child of the root graph. [R/W/X]
 - `CGML-ARCH-3.2-3` SHOULD: the edges follow the nodes of the root. [W]
-- `CGML-ARCH-3.3-1` MUST: the root holds the formal comment `CGML_META` with the parameters `name` and `platform` (ARCH-3). [R/W/X]
+- `CGML-ARCH-3.3-1` MUST: the root holds the formal comment `CGML_META` with the parameter `name` and, when an element has a `run/` record, the parameter `platform` (ARCH-3). [R/W/X]
 - `CGML-ARCH-3.3-2` SHOULD: the parameters `standardVersion`, `transitionOrder`, `eventPropagation` and `type` are absent; a reader keeps them when present. [R/W]
 
 **ARCH 4 Elements** (`CGML-ARCH-4-*`)
@@ -511,10 +513,11 @@ edge that is not a comment link.
 - `CGML-ARCH-9-1` MUST: a level is a node of the root with `dName`, a body whose first record is `level/ <kind>` and a nested graph `<level id>:` of elements and junctions; a level holds no level (ARCH-8). [R/W/X]
 - `CGML-ARCH-9-2` MUST: the record `time/` of a level is a number and a time unit, `s` with an optional SI prefix (`10 ms`) (ARCH-7). [R/W/X]
 - `CGML-ARCH-9-3` MUST: the order of the levels is the order of their nodes in the root, the first the top one; a writer keeps it. [R/W]
+- `CGML-ARCH-9-4` MUST: the parameter `level` of `CGML_META`, the level of the whole diagram, is not empty and excludes the level nodes (ARCH-8); its `time` is that of `CGML-ARCH-9-2` (ARCH-7). [R/W/X]
 
 **ARCH 10 References** (`CGML-ARCH-10-*`)
 
-- `CGML-ARCH-10-1` MAY: the record `architecture/ <path>` of an element is kept as written; its meaning is reserved. [R/W]
+- `CGML-ARCH-10-1` MUST: the record `architecture/` of an element is a non-empty path relative to the architecture file, kept as written (ARCH-7). [R/W/X]
 
 **ARCH 11 Comments** (`CGML-ARCH-11-*`)
 

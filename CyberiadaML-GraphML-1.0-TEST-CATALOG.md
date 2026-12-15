@@ -1,11 +1,12 @@
 # CyberiadaML-GraphML 1.0 — Conformance Test Catalog
 
-Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12). Enumerates the tests required to
+Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.13). Enumerates the tests required to
 check every requirement of the testing specification and organizes the testing procedure into
 validation layers built on widely available tools. Implementation of these tests on the
 available libraries is planned separately.
 
-**Document version:** 1.16 (2026-12-14), the EXT-ARCH examples in the manifest (the `report`
+**Document version:** 1.17 (2026-12-15), the systems and their boundary ports, the level of a whole
+diagram; 1.16 (2026-12-14), the EXT-ARCH examples in the manifest (the `report`
 documents with hand dumps); 1.15 (2026-12-14), the EXT-ARCH documents written by hand
 (`fixtures/arch/`, the rules pending); 1.14 (2026-12-13), the EXT-ARCH tests specified; 1.13 (2026-10-26)
 
@@ -101,6 +102,8 @@ respect, named in its test row.
 | `F-ARCH-MIN` | EXT-ARCH: the example of `docs/ARCH-extension.md` clause 13 — a board with `serial.baud/` and `run/`, a socket, two resistors, a named pin `in15`, a junction, six wires; ports with and without geometry |
 | `F-ARCH-LEVELS` | EXT-ARCH: the levels `scenario` (`time/ 10 ms`) and `reaction` (`time/ 1 ms`), an element and a junction in each, a connection between them, an element outside the levels |
 | `F-ARCH-LINKS` | EXT-ARCH: `geometry/ full` — a data link with `label/ CSV`, a polyline, source and target points and a label point; an informal comment linked to an element, a port, a junction, a connection and a level; an element with a record no library knows (`colour/ red`) and `architecture/ robot.graphml` |
+| `F-ARCH-SYSTEMS` | EXT-ARCH: no platform; two `system` elements of one document (`architecture/ F-ARCH-INSTRUMENT.graphml`) linked to two computers |
+| `F-ARCH-INSTRUMENT` | EXT-ARCH: the document of the systems — `level/` and `time/` in `CGML_META`, two `boundary` elements on a pin net and on the USB port of the board |
 | `F-ARCH-VOLTMETER`, `F-ARCH-HSMBOX` | EXT-ARCH: the architectures of the worked project examples (the module 1 instrument of the physics course, hsm-box), written by hand with the examples |
 | `F-FIELD-*` | real-world documents collected from the ecosystem (converted legacy diagrams, IDE-produced files, generator examples) — admitted after passing L1–L4 |
 
@@ -279,6 +282,7 @@ warned, and kept by a round trip.
 | T-ARCH-5.2-1.1 | CGML-ARCH-5.2-1 | X | a junction with a `rect` geometry (`X-ARCH-5.2-1-rect`) → rejected |
 | T-ARCH-6-2.1 | CGML-ARCH-6-2 | X | the connection `dData` `CLICK/ go()` (`X-ARCH-6-2-trigger`); `label/ a` and `kind/ wire` (`X-ARCH-6-2-two-records`) → rejected |
 | T-ARCH-8-1.1 | CGML-ARCH-8-1 | X | `run/` with an empty value (`X-ARCH-8-1-empty`) → rejected |
+| T-ARCH-10-1.2 | CGML-ARCH-10-1 | X | `architecture/` with an empty value (`X-ARCH-10-1-empty`) → rejected |
 | T-ARCH-9-2.1 | CGML-ARCH-9-2 | X | `time/ fast`; `time/ 10 kg` (`X-ARCH-9-2-time`, 2 variants) → rejected |
 | T-ARCH-11-2.1 | CGML-ARCH-11-2 | X | a `CGML_COMPONENT` comment in an architecture (`X-ARCH-11-2-component`) → reported, kept |
 
@@ -341,7 +345,8 @@ warned, and kept by a round trip.
 | T-FA-4-3.2 | CGML-FA-4-3 | X | a transition symbol outside the declared `FA_INPUT` (`X-FA-4-3-symbol-not-in-alphabet`) → rejected |
 | T-ARCH-3.2-1.1 | CGML-ARCH-3.2-1 | X | two top-level graphs (`X-ARCH-3.2-1-two-graphs`) → rejected |
 | T-ARCH-3.2-3.1 | CGML-ARCH-3.2-3 | W | written documents place the edges after the nodes of the root, as `F-ARCH-LINKS` does → informational (SHOULD) |
-| T-ARCH-3.3-1.1 | CGML-ARCH-3.3-1 | X | no `CGML_META` (`X-ARCH-3.3-1-no-meta`); `CGML_META` without `platform` (`X-ARCH-3.3-1-no-platform`) → rejected |
+| T-ARCH-3.3-1.1 | CGML-ARCH-3.3-1 | X | no `CGML_META` (`X-ARCH-3.3-1-no-meta`); `CGML_META` without `platform` beside a `run/` (`X-ARCH-3.3-1-no-platform`) → rejected |
+| T-ARCH-3.3-1.2 | CGML-ARCH-3.3-1 | A | no `platform` and no `run/` (`F-ARCH-SYSTEMS`) → accepted |
 | T-ARCH-4.1-1.2 | CGML-ARCH-4.1-1 | X | two elements named `R1`, one of them in a level (`X-ARCH-4.1-1-duplicate`) → rejected |
 | T-ARCH-5.1-1.1 | CGML-ARCH-5.1-1 | X | a port in the root (`X-ARCH-5.1-1-port-in-root`); a port without `dName` (`X-ARCH-5.1-1-port-no-name`); a junction in the nested graph of an element (`X-ARCH-5.1-1-junction-in-element`) → rejected |
 | T-ARCH-5.1-2.1 | CGML-ARCH-5.1-2 | X | two ports `1` of one element (`X-ARCH-5.1-2-duplicate-port`) → rejected |
@@ -350,6 +355,8 @@ warned, and kept by a round trip.
 | T-ARCH-6-1.2 | CGML-ARCH-6-1 | A | port to port, port to junction, junction to junction (`F-ARCH-MIN`, `F-ARCH-LEVELS`) → accepted |
 | T-ARCH-9-1.1 | CGML-ARCH-9-1 | X | a level inside a level (`X-ARCH-9-1-nested-level`) → rejected |
 | T-ARCH-9-1.2 | CGML-ARCH-9-1 | A | two levels, an element outside them (`F-ARCH-LEVELS`) → accepted |
+| T-ARCH-9-4.1 | CGML-ARCH-9-4 | X | `level/` in `CGML_META` beside a level node (`X-ARCH-9-4-mark-and-level`); `time/ fast` in `CGML_META` (`X-ARCH-9-4-time`) → rejected |
+| T-ARCH-9-4.2 | CGML-ARCH-9-4 | A | `level/` and `time/` in `CGML_META`, no level nodes (`F-ARCH-INSTRUMENT`) → accepted |
 | T-ARCH-11-1.1 | CGML-ARCH-11-1 | A | comment links to an element, a port, a junction, a connection and a level (`F-ARCH-LINKS`) → accepted |
 
 ### 3.5 Integration tests (implementations under test)
@@ -431,7 +438,7 @@ that pass L1–L4.
 | T-ARCH-4.1-4.1 | CGML-ARCH-4.1-4 | RT | the element bodies of `F-ARCH-LINKS`, `colour/ red` included, round-trip in order and verbatim |
 | T-ARCH-6-3.1 | CGML-ARCH-6-3 | A | the polyline, the source and target points and the label point of the data link of `F-ARCH-LINKS` → parsed and preserved in the canonical dump |
 | T-ARCH-9-3.1 | CGML-ARCH-9-3 | RT | `F-ARCH-LEVELS` round-trip → the level order kept |
-| T-ARCH-10-1.1 | CGML-ARCH-10-1 | RT | `architecture/ robot.graphml` of `F-ARCH-LINKS` kept as written |
+| T-ARCH-10-1.1 | CGML-ARCH-10-1 | RT | `architecture/ robot.graphml` of `F-ARCH-LINKS`, the references of `F-ARCH-SYSTEMS` kept as written |
 
 Plus the cross-cutting suites of §2.2 (`RT-ALL`, `VAL-OUT`, `TOL-EXT`, `GEO-AGNOSTIC`, `FIELD`).
 
