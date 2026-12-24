@@ -29,6 +29,10 @@ The base standards of the platform, PNST 982-2024 (general principles) and PNST 
 * `schema/README.md` - the RELAX NG schema of the document structure and the
   measurement of how much of the standard a schema can carry.
 
+The Russian versions of the `CyberiadaML-GraphML-1.0-*` specifications, in the terms of the
+PNST documents, are in the files of the same names with the `-ru` suffix (e.g.
+`CyberiadaML-GraphML-1.0-TESTING-SPEC-ru.md`).
+
 ## Usage
 
 The `cgmlval` validator runs on Python 3 (stdlib only) from the repository root:
