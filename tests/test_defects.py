@@ -150,6 +150,8 @@ def test_severity_and_clause():
 
 def test_registry_file_integrity():
     data = json.loads((ROOT / "defects.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "fixtures" / "manifest.json")
+                          .read_text(encoding="utf-8"))
     seen_ids = set()
     seen_signatures = set()
     for record in data["defects"]:
@@ -161,6 +163,8 @@ def test_registry_file_integrity():
             key = (record["driver"], signature)
             assert key not in seen_signatures
             seen_signatures.add(key)
+        for name in record.get("accepts", []):
+            assert "reject" in manifest["fixtures"][name], name
     registry = defects.load_registry(ROOT / "defects.json")
     assert len(registry) == len(seen_signatures)
 

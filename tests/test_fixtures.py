@@ -38,6 +38,9 @@ NEGATIVE = sorted(name for name, entry in MANIFEST["fixtures"].items()
 # valid documents with a SHOULD finding, kept on a round trip
 REPORTED = sorted(name for name, entry in MANIFEST["fixtures"].items()
                   if "report" in entry)
+# valid documents breaking a semantic constraint of PNST 984
+CONSTRAINT = sorted(MANIFEST["constraints"])
+CLAUSES = (FIXTURES.parent / "docs" / "PNST_984-2024.md").read_text(encoding="utf-8")
 
 
 def run(name):
@@ -77,6 +80,14 @@ def test_reported_fixture_warns_for_its_requirement(name):
     expected = MANIFEST["fixtures"][name]["report"]
     found = {f.req for f in ctx.report.findings if f.severity == "WARNING"}
     assert expected in found, (expected, sorted(found))
+
+
+@pytest.mark.parametrize("name", CONSTRAINT)
+def test_constraint_example_is_a_valid_document(name):
+    assert not run(name).report.has_errors()
+    clause = MANIFEST["constraints"][name]["clause"]
+    assert pathlib.PurePath(name).name.startswith("C-%s-" % clause)
+    assert "# %s" % clause in CLAUSES
 
 
 @pytest.mark.parametrize("pair", MANIFEST["twins"],

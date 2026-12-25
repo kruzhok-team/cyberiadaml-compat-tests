@@ -318,6 +318,121 @@
       "signatures": [
         "validate:CGML-6.3-2"
       ]
+    },
+    {
+      "id": "C-9",
+      "driver": "c",
+      "title": "strict reader accepts sibling states with one name",
+      "note": "1044 6.2, 984 7.9.5: every region is a separate name space",
+      "signatures": [],
+      "accepts": [
+        "negative/X-6.2-3-duplicate-name"
+      ]
+    },
+    {
+      "id": "C-10",
+      "driver": "c",
+      "title": "strict reader accepts equal formal names",
+      "note": "sibling states and state machines (1044 10.1)",
+      "signatures": [],
+      "accepts": [
+        "negative/X-10.1-3-duplicate-state",
+        "negative/X-10.1-3-duplicate-machine"
+      ]
+    },
+    {
+      "id": "C-11",
+      "driver": "c",
+      "title": "strict reader accepts an identifier longer than 256 characters",
+      "note": "1044 5.9",
+      "signatures": [],
+      "accepts": [
+        "negative/X-5.9-3-long-id"
+      ]
+    },
+    {
+      "id": "C-12",
+      "driver": "c",
+      "title": "strict reader accepts a state machine key after the nodes",
+      "note": "1044 6.1",
+      "signatures": [],
+      "accepts": [
+        "negative/X-6.1-4-key-after-node"
+      ]
+    },
+    {
+      "id": "C-13",
+      "driver": "c",
+      "title": "strict reader accepts a key declaration after the graph",
+      "note": "1044 5.5",
+      "signatures": [],
+      "accepts": [
+        "negative/X-5.5-1-key-after-graph"
+      ]
+    },
+    {
+      "id": "C-14",
+      "driver": "c",
+      "title": "strict reader accepts a transition inside a region",
+      "note": "1044 6.5",
+      "signatures": [],
+      "accepts": [
+        "negative/X-6.5-8-edge-in-region"
+      ]
+    },
+    {
+      "id": "C-15",
+      "driver": "c",
+      "title": "strict reader accepts a rect without a width",
+      "note": "1044 7.2.2: the size may be loose, not absent",
+      "signatures": [],
+      "accepts": [
+        "negative/X-7.2-2-rect-no-width"
+      ]
+    },
+    {
+      "id": "C-16",
+      "driver": "c",
+      "title": "strict reader accepts a node key after the nested graph",
+      "note": "1044 appendix A",
+      "signatures": [],
+      "accepts": [
+        "negative/X-appendix-A-1-key-after-subgraph"
+      ]
+    },
+    {
+      "id": "C-17",
+      "driver": "c",
+      "title": "the semantic constraints of PNST 984 are not reported",
+      "note": "984 7.3.5, 7.6.5, 7.6.6.4, 7.10: fixtures/constraint; a remark, the documents are valid for 1044",
+      "signatures": []
+    },
+    {
+      "id": "PP-1",
+      "driver": "pp",
+      "title": "reader rejects a state with several regions",
+      "note": "984 7.5, 7.12.2.2; 1044 6.5.2; F-REGIONS, F-REGIONS-IDS",
+      "signatures": [
+        "reject:rejected by libcyberiadamlpp-py: CyberiadaML Exception: CyberiadaML Exception: More than one region node for node p0 are not supported"
+      ]
+    },
+    {
+      "id": "PP-2",
+      "driver": "pp",
+      "title": "reader rejects the do behaviour of a state",
+      "note": "984 7.7, 7.12.6.1; F-FIELD-actions",
+      "signatures": [
+        "reject:rejected by libcyberiadamlpp-py: CyberiadaML Exception: CyberiadaML Exception: Unsupported action type 8"
+      ]
+    },
+    {
+      "id": "PP-3",
+      "driver": "pp",
+      "title": "the formal name of a state machine is lost",
+      "note": "1044 10.1; F-EXT-P",
+      "signatures": [
+        "dump:'  formal-name: \"platform_sm\"'|'  comment \"cComp\" formal:'"
+      ]
     }
   ]
 }

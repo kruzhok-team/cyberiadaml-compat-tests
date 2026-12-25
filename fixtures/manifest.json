@@ -536,6 +536,24 @@
         "CGML-6.7-5"
       ]
     },
+    "core/F-ANY-UNKNOWN": {
+      "profile": "CORE",
+      "requirements": [
+        "CGML-6.8-4"
+      ]
+    },
+    "core/F-TERMINATE": {
+      "profile": "CORE",
+      "requirements": [
+        "CGML-6.4-2"
+      ]
+    },
+    "core/F-FINAL": {
+      "profile": "CORE",
+      "requirements": [
+        "CGML-6.4-2"
+      ]
+    },
     "negative/X-6.7-2-other-machine": {
       "reject": "CGML-6.7-2"
     },
@@ -766,6 +784,48 @@
     "negative/X-FA-4-3-symbol-not-in-alphabet": {
       "reject": "CGML-FA-4-3"
     },
+    "negative/X-5.1-2-wrong-root": {
+      "reject": "CGML-5.1-2"
+    },
+    "negative/X-5.1-2-no-xmlns": {
+      "reject": "CGML-5.1-2"
+    },
+    "negative/X-5.5-1-key-after-graph": {
+      "reject": "CGML-5.5-1"
+    },
+    "negative/X-5.7-2-node-outside-graph": {
+      "reject": "CGML-5.7-2"
+    },
+    "negative/X-5.9-3-long-id": {
+      "reject": "CGML-5.9-3"
+    },
+    "negative/X-6.1-4-key-after-node": {
+      "reject": "CGML-6.1-4"
+    },
+    "negative/X-6.2-3-duplicate-name": {
+      "reject": "CGML-6.2-3"
+    },
+    "negative/X-6.5-8-edge-in-region": {
+      "reject": "CGML-6.5-8"
+    },
+    "negative/X-6.9-3-no-version": {
+      "reject": "CGML-6.9-3"
+    },
+    "negative/X-6.9-3-wrong-version": {
+      "reject": "CGML-6.9-3"
+    },
+    "negative/X-7.2-2-rect-no-width": {
+      "reject": "CGML-7.2-2"
+    },
+    "negative/X-10.1-3-duplicate-state": {
+      "reject": "CGML-10.1-3"
+    },
+    "negative/X-10.1-3-duplicate-machine": {
+      "reject": "CGML-10.1-3"
+    },
+    "negative/X-appendix-A-1-key-after-subgraph": {
+      "reject": "CGML-appendix-A-1"
+    },
     "arch/negative/X-ARCH-3.1-3-formal-name": {
       "reject": "CGML-ARCH-3.1-3"
     },
@@ -858,6 +918,32 @@
     },
     "arch/negative/X-ARCH-10-1-empty": {
       "reject": "CGML-ARCH-10-1"
+    }
+  },
+  "constraints": {
+    "constraint/C-7.3.5-final-outgoing": {
+      "clause": "7.3.5"
+    },
+    "constraint/C-7.6.5-initial-event": {
+      "clause": "7.6.5"
+    },
+    "constraint/C-7.6.5-initial-guard": {
+      "clause": "7.6.5"
+    },
+    "constraint/C-7.10.5-initial-two-transitions": {
+      "clause": "7.10.5"
+    },
+    "constraint/C-7.6.5-choice-event": {
+      "clause": "7.6.5"
+    },
+    "constraint/C-7.10.6-two-histories": {
+      "clause": "7.10.6"
+    },
+    "constraint/C-7.10.5-history-two-transitions": {
+      "clause": "7.10.5"
+    },
+    "constraint/C-7.6.6.4-two-completions": {
+      "clause": "7.6.6.4"
     }
   },
   "twins": [

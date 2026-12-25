@@ -5,7 +5,8 @@ check every requirement of the testing specification and organizes the testing p
 validation layers built on widely available tools. Implementation of these tests on the
 available libraries is planned separately.
 
-**Document version:** 1.17 (2026-12-15), the systems and their boundary ports, the level of a whole
+**Document version:** 1.18 (2026-12-25), the `F-FINAL`, `F-TERMINATE`, `F-ANY-UNKNOWN` fixtures; 1.17
+(2026-12-15), the systems and their boundary ports, the level of a whole
 diagram; 1.16 (2026-12-14), the EXT-ARCH examples in the manifest (the `report`
 documents with hand dumps); 1.15 (2026-12-14), the EXT-ARCH documents written by hand
 (`fixtures/arch/`, the rules pending); 1.14 (2026-12-13), the EXT-ARCH tests specified; 1.13 (2026-10-26)
@@ -79,6 +80,8 @@ respect, named in its test row.
 | `F-MIN` | minimal CORE document: `graphml` + `gFormat` + Appendix Б key block + one SM (`dStateMachine`, `dName`, `CGML_META` with `standardVersion/ 1.0`) + initial pseudostate + one state + one transition |
 | `F-EMPTY-SM` | document whose single SM contains no elements (valid; INFO `CGML-6.4-4-2`: no initial pseudostate) |
 | `F-TWO` | `F-MIN` + second state and transition with trigger/guard/behavior |
+| `F-FINAL`, `F-TERMINATE` | `F-TWO` + a final state; a terminate pseudostate |
+| `F-ANY-UNKNOWN` | `F-TWO` with the events `ANY` and `UNKNOWN` |
 | `F-HIER` | composite state with one region, child states, child transitions at top level |
 | `F-REGIONS` | composite state with two regions (ids `p0-0:`/`p0-1:`), an initial in each, a named entry point in the first region |
 | `F-REGIONS-IDS` | `F-REGIONS` with the region ids `p0:1`/`p0:2` (any 5.9 id, not only the colon suffix) |

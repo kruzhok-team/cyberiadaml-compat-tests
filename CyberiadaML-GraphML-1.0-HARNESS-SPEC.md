@@ -1,12 +1,13 @@
 # CyberiadaML-GraphML 1.0 — Compatibility Harness Specification
 
 Companion to `CyberiadaML-GraphML-1.0-TESTING-SPEC.md` (v1.12),
-`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.16) and
+`CyberiadaML-GraphML-1.0-TEST-CATALOG.md` (v1.18) and
 `CyberiadaML-GraphML-1.0-VALIDATOR-SPEC.md` (v1.14). Specifies the conformance fixture corpus,
 the implementation driver contract and the `intharness` runner that compares the CGML libraries
 against the standard and against each other.
 
-**Document version:** 1.5 (2026-12-14), the EXT-ARCH profile run: the misread architectures
+**Document version:** 1.6 (2026-12-25), the constraint examples, the `pp` driver, the `accepts` of a
+record; 1.5 (2026-12-14), the EXT-ARCH profile run: the misread architectures
 of a library not claiming it; 1.4 (2026-12-13), the EXT-ARCH profile (specified); 1.3
 (2026-10-26)
 
@@ -29,6 +30,7 @@ they only convert.
  fixtures/                       corpus: documents + frozen golden dumps
    core/ geometry/ ext/ fa/ arch/ field/   positive fixtures  <name>.graphml
    negative/                       rejection fixtures X-<req>-<slug>.graphml
+   constraint/                     documents breaking PNST 984, C-<clause>-<slug>.graphml
    manifest.json                   fixture -> requirements, twins, profiles
         |
         |            drivers/c  drivers/py  drivers/js     one executable per library
@@ -52,7 +54,7 @@ they only convert.
 ## 3. Fixture corpus
 
 The positive fixtures transcribe the catalog's fixture table: `F-MIN`, `F-EMPTY-SM`, `F-TWO`,
-`F-HIER`, `F-MULTI`, `F-FLAT`, `F-CMT` (core), `F-GEO-S`, `F-GEO-F` (geometry), `F-EXT-C`,
+`F-HIER`, `F-MULTI`, `F-FLAT`, `F-CMT`, `F-FINAL`, `F-TERMINATE`, `F-ANY-UNKNOWN` (core), `F-GEO-S`, `F-GEO-F` (geometry), `F-EXT-C`,
 `F-EXT-D`, `F-EXT-D-NAMED`, `F-EXT-P` (extensions), `F-FA-*` (the EXT-FA finite automaton
 documents, `fixtures/fa`), `F-ARCH-*` (the EXT-ARCH architecture documents, `fixtures/arch`,
 with their rules), `F-FIELD-*` (real-world documents admitted after passing L1–L4). Every positive fixture ships with its frozen golden dump `<name>.expected.txt`.
@@ -70,12 +72,16 @@ decides which.
     "core/F-MIN": {"profile": "CORE", "requirements": ["CGML-5.4-2", "..."]},
     "negative/X-5.4-2-wrong-format": {"reject": "CGML-5.4-2"}
   },
+  "constraints": {"constraint/C-7.3.5-final-outgoing": {"clause": "7.3.5"}},
   "twins": [["core/F-MIN", "core/F-MIN-nokeys"]]
 }
 ```
 
 - `requirements` — the requirement ids a positive fixture exercises (from the catalog rows);
 - `reject` — the requirement a negative fixture violates; the file carries exactly one fault;
+- `constraints` — valid ПНСТ 1044 documents breaking the semantic constraint of the named ПНСТ 984
+  clause. The runner does not judge them: a library may keep an unfinished diagram, and is
+  expected to report the problem (its own tests use these files);
 - `twins` — fixture pairs that must produce byte-identical canonical dumps (declared vs
   appendix Б default keys, with vs without XML text comments, escaped vs raw characters).
 
@@ -184,6 +190,8 @@ records:
 ]}
 ```
 
+A record of a missing rejection has no signature and names the fixtures in `accepts`.
+
 A cluster whose signature is listed takes the record's id and title; several signatures may
 share one record. An unmatched cluster gets the provisional id `<DRIVER>-NEW-<n>` and is
 flagged `unregistered` in the report — curating it into `defects.json` is part of accepting a
@@ -207,5 +215,5 @@ run. Ids are never renumbered; a fixed defect simply stops matching and drops ou
 
 Out of scope for this phase: the INTEGRATION-probe channel (a neutral-JSON `read` command
 interrogating the library model), fixes to the libraries under test, drivers beyond the four
-present — c, py, js and cs (libcyberiadamlpp shares the C writer — its results follow
-libcyberiadaml's), CI wiring, performance measurement.
+present — c, pp, py, js and cs (`pp` is libcyberiadamlpp through its Python binding: it shares the
+reader and the writer of libcyberiadaml, the document model is its own), CI wiring, performance measurement.
